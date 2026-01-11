@@ -35,17 +35,14 @@ export async function POST(req: Request) {
     // If courseId is provided, update existing slides with null audio URLs
     if (courseId && audioUrl) {
       try {
-        console.log("Updating slides with null audio URLs for course:", courseId);
+        console.log("Updating ALL slides with fresh audio for course:", courseId);
         
-        // Get slides with null audio URLs for this course
+        // Get ALL slides for this course (not just null audio URLs)
         const slidesToUpdate = await db.query.chapterContentSlides.findMany({
-          where: and(
-            eq(chapterContentSlides.courseId, courseId),
-            isNull(chapterContentSlides.audioFileUrl)
-          ),
+          where: eq(chapterContentSlides.courseId, courseId),
         });
 
-        console.log(`Found ${slidesToUpdate.length} slides to update with audio`);
+        console.log(`Found ${slidesToUpdate.length} slides to update with fresh audio`);
 
         // Update each slide with the new audio URL (ONLY audio fields)
         for (const slide of slidesToUpdate) {

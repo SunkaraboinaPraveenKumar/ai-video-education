@@ -53,8 +53,7 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
       console.log("Fetching course with courseId:", courseId);
       if (!courseId) {
         console.error("CourseId is undefined!");
-        toast.error("Course ID is missing");
-        return;
+        return; // Don't show error toast, just wait for courseId
       }
       
       const response = await axios.get(`/api/course?courseId=${courseId}`);
@@ -122,8 +121,13 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
   }, [autoRefreshInterval]);
 
   const handleTestTTS = async () => {
+    if (!courseId) {
+      toast.error("Course ID not available yet, please wait...");
+      return;
+    }
+    
     console.log("Testing TTS with Fonada Labs...");
-    const toastId = toast.loading("Testing TTS generation and updating slides...");
+    const toastId = toast.loading("Regenerating audio for ALL slides...");
     
     try {
       const response = await axios.post("/api/test-tts", {
@@ -132,7 +136,7 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
       });
       
       console.log("TTS test successful:", response.data);
-      toast.success(`TTS test successful! Updated ${response.data.updatedSlides} slides with audio.`, { id: toastId });
+      toast.success(`TTS successful! Regenerated audio for ${response.data.updatedSlides} slides.`, { id: toastId });
       
       // Refresh course data to show updated audio URLs
       setTimeout(() => fetchCourse(), 1000);
@@ -144,6 +148,11 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
   };
 
   const handleSimpleAutoGeneration = async () => {
+    if (!courseId) {
+      toast.error("Course ID not available yet, please wait...");
+      return;
+    }
+    
     console.log("Triggering SIMPLE auto-generation for course:", courseId);
     const toastId = toast.loading("Starting SIMPLE auto-generation (no TTS/storage)...");
     
@@ -168,6 +177,11 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
   };
 
   const handleTriggerAutoGeneration = async () => {
+    if (!courseId) {
+      toast.error("Course ID not available yet, please wait...");
+      return;
+    }
+    
     console.log("Manually triggering auto-generation for course:", courseId);
     const toastId = toast.loading("Triggering auto-generation for all chapters...");
     

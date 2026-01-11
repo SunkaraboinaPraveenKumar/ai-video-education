@@ -56,7 +56,7 @@ import { NextResponse } from "next/server";
 import { eq, count } from "drizzle-orm";
 import crypto from "crypto";
 
-const FREE_COURSE_LIMIT = 2;
+const FREE_COURSE_LIMIT = 5;
 
 export async function POST(req: Request) {
   try {

@@ -29,14 +29,25 @@ async function generateTTSWithFonada(text: string, voice: string = "Vaanee") {
     
     console.log(`Using Fonada Labs TTS endpoint: ${endpoint}`);
     console.log(`Text length: ${text.length} characters`);
+    console.log(`Using voice: ${voice}`);
     
-    // Use the correct voice name from Fonada Labs
+    // Clean and prepare text for better TTS quality
+    const cleanText = text
+      .replace(/[^\w\s.,!?;:-]/g, '') // Remove special characters that might break TTS
+      .replace(/\s+/g, ' ') // Normalize whitespace
+      .trim();
+    
+    // Use the correct voice name and add quality settings
     const payload = {
-      input: text,
-      voice: voice // Use "Vaanee" as the supported voice
+      input: cleanText,
+      voice: voice,
+      // Add quality settings if supported by Fonada Labs
+      speed: 1.0,
+      pitch: 0.0,
+      volume: 1.0
     };
     
-    console.log(`Using correct payload format:`, payload);
+    console.log(`Using payload:`, { ...payload, input: payload.input.substring(0, 50) + "..." });
     
     const response = await axios.post(
       endpoint,
@@ -47,11 +58,17 @@ async function generateTTSWithFonada(text: string, voice: string = "Vaanee") {
           "Authorization": `Bearer ${FONEDALAB_API_KEY}`,
         },
         responseType: "arraybuffer",
-        timeout: 30000 // 30 second timeout
+        timeout: 45000 // Increased timeout for better quality
       }
     );
     
     console.log("Fonada Labs TTS successful, buffer size:", response.data.byteLength);
+    
+    // Validate that we got actual audio data
+    if (response.data.byteLength < 1000) {
+      console.warn("Audio buffer seems too small, might be an error response");
+    }
+    
     return Buffer.from(response.data);
     
   } catch (error: any) {
